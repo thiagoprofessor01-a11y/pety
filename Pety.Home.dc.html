@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="max-width:1280px;margin:0 auto;padding:0 20px 40px;animation:petyFade 0.25s ease;">
+
+  <div style="margin-top:24px;background:linear-gradient(120deg, oklch(0.42 0.09 195), oklch(0.3 0.08 195));border-radius:24px;padding:44px 36px;display:flex;align-items:center;gap:36px;flex-wrap:wrap;color:#fff;">
+    <div style="flex:1;min-width:280px;">
+      <div style="font-family:'Baloo 2',sans-serif;font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom:14px;">Tudo para o seu pet, onde você estiver.</div>
+      <div style="font-size:16px;opacity:0.92;margin-bottom:24px;max-width:440px;">Encontre produtos, lojas e cuidados perto de você.</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button onClick="{{ onGoShop }}" style="background:oklch(0.85 0.12 95);color:oklch(0.3 0.06 80);border:none;padding:14px 24px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;">Comprar agora</button>
+        <button onClick="{{ onGoCare }}" style="background:transparent;color:#fff;border:2px solid #fff;padding:12px 24px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;">Encontrar cuidados</button>
+      </div>
+    </div>
+    <div style="flex:1;min-width:260px;height:200px;border-radius:18px;background:repeating-linear-gradient(135deg, oklch(1 0 0/0.14), oklch(1 0 0/0.14) 12px, oklch(1 0 0/0.06) 12px, oklch(1 0 0/0.06) 24px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;text-align:center;padding:16px;">foto: cães, gatos, aves e outros pets juntos</div>
+  </div>
+
+  <div style="margin-top:44px;">
+    <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:700;margin-bottom:16px;">Categorias</div>
+    <div style="display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;">
+      <sc-for list="{{ categories }}" as="cat" hint-placeholder-count="8">
+        <button onClick="{{ cat.onClick }}" style-hover="opacity:0.8;" style="flex-shrink:0;width:96px;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;">
+          <div style="width:60px;height:60px;border-radius:50%;background:oklch(0.93 0.04 {{ cat.hue }});display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px;color:oklch(0.4 0.11 {{ cat.hue }});">{{ cat.letter }}</div>
+          <span style="font-size:12px;font-weight:600;text-align:center;line-height:1.3;">{{ cat.name }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="margin-top:44px;">
+    <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:700;margin-bottom:16px;">Para qual pet você está comprando?</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <sc-for list="{{ petTypes }}" as="pt" hint-placeholder-count="8">
+        <button onClick="{{ pt.onClick }}" style="padding:10px 18px;border-radius:999px;border:1px solid oklch(0.9 0.01 250);background:#fff;font-size:13px;font-weight:600;cursor:pointer;">{{ pt.name }}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="margin-top:44px;">
+    <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:700;margin-bottom:16px;">Lojas perto de você</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;">
+      <sc-for list="{{ stores }}" as="store" hint-placeholder-count="4">
+        <div onClick="{{ store.onClick }}" style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:16px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div style="width:48px;height:48px;border-radius:12px;flex-shrink:0;background:repeating-linear-gradient(135deg, oklch(0.95 0.03 40), oklch(0.95 0.03 40) 6px, oklch(0.9 0.04 40) 6px, oklch(0.9 0.04 40) 12px);"></div>
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ store.name }}</div>
+              <div style="font-size:12px;color:oklch(0.5 0.02 255);">★ {{ store.rating }} ({{ store.reviews }}) · {{ store.distanceKm }} km</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:oklch(0.5 0.02 255);">
+            <span>{{ store.etaMin }} min · Frete {{ store.deliveryFeeLabel }}</span>
+            <span style="color:{{ store.statusColor }};font-weight:700;">{{ store.statusLabel }}</span>
+          </div>
+          <sc-if value="{{ store.badge }}"><div style="font-size:11px;font-weight:700;color:oklch(0.42 0.09 195);background:oklch(0.95 0.02 195);border-radius:8px;padding:4px 8px;width:fit-content;">{{ store.badge }}</div></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="margin-top:44px;">
+    <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:700;margin-bottom:16px;">Ofertas do dia</div>
+    <div style="display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;">
+      <sc-for list="{{ products }}" as="prod" hint-placeholder-count="6">
+        <div onClick="{{ prod.onClick }}" style="flex-shrink:0;width:180px;background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:14px;padding:12px;cursor:pointer;position:relative;">
+          <button onClick="{{ prod.onFavClick }}" style="position:absolute;top:20px;right:20px;background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:50%;width:26px;height:26px;cursor:pointer;color:{{ prod.favColor }};font-size:13px;">♥</button>
+          <div style="width:100%;height:110px;border-radius:10px;margin-bottom:10px;background:repeating-linear-gradient(135deg, oklch(0.95 0.02 195), oklch(0.95 0.02 195) 8px, oklch(0.9 0.03 195) 8px, oklch(0.9 0.03 195) 16px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:oklch(0.45 0.05 195);text-align:center;padding:6px;">{{ prod.img }}</div>
+          <div style="font-size:10px;font-weight:700;color:oklch(0.68 0.15 40);background:oklch(0.96 0.03 40);border-radius:6px;padding:2px 6px;width:fit-content;margin-bottom:6px;">-{{ prod.discountPct }}%</div>
+          <div style="font-size:13px;font-weight:600;line-height:1.3;margin-bottom:6px;min-height:34px;">{{ prod.name }}</div>
+          <div style="font-size:11px;color:oklch(0.5 0.02 255);text-decoration:line-through;">{{ prod.originalPriceLabel }}</div>
+          <div style="font-size:16px;font-weight:800;color:oklch(0.24 0.02 255);">{{ prod.priceLabel }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="margin-top:44px;">
+    <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;">Cuidados para o seu melhor amigo</div>
+    <div style="font-size:14px;color:oklch(0.5 0.02 255);margin-bottom:16px;">Veterinários, banho e tosa, hotéis, creches, pet sitters e muito mais.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;">
+      <sc-for list="{{ careItems }}" as="ci" hint-placeholder-count="6">
+        <div onClick="{{ onGoCare }}" style="background:oklch(0.95 0.02 195);border-radius:14px;padding:20px 16px;cursor:pointer;">
+          <div style="width:36px;height:36px;border-radius:10px;background:oklch(0.42 0.09 195);margin-bottom:12px;"></div>
+          <div style="font-weight:700;font-size:14px;">{{ ci.name }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <button onClick="{{ onGoCare }}" style="margin-top:16px;background:none;border:none;color:oklch(0.42 0.09 195);font-weight:700;font-size:14px;cursor:pointer;">Ver todos os cuidados →</button>
+  </div>
+
+  <div style="margin-top:44px;background:oklch(0.85 0.12 95 / 0.35);border-radius:20px;padding:36px;display:flex;align-items:center;gap:32px;flex-wrap:wrap;">
+    <div style="flex:1;min-width:260px;">
+      <div style="font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800;margin-bottom:10px;">Crie o perfil do seu pet</div>
+      <div style="font-size:14px;color:oklch(0.3 0.02 255);margin-bottom:18px;max-width:440px;line-height:1.5;">Cadastre as informações do seu companheiro para receber recomendações, lembretes e cuidados personalizados.</div>
+      <button onClick="{{ onGoPets }}" style="background:oklch(0.42 0.09 195);color:#fff;border:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;">Cadastrar meu pet</button>
+    </div>
+    <div style="flex-shrink:0;width:160px;height:120px;border-radius:14px;background:repeating-linear-gradient(135deg, oklch(0.9 0.05 95), oklch(0.9 0.05 95) 8px, oklch(0.85 0.07 95) 8px, oklch(0.85 0.07 95) 16px);"></div>
+  </div>
+
+  <div style="margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;">
+    <sc-for list="{{ trustItems }}" as="t" hint-placeholder-count="6">
+      <div style="text-align:center;padding:12px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:oklch(0.95 0.02 195);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:oklch(0.42 0.09 195);font-weight:800;">✓</div>
+        <div style="font-size:13px;font-weight:600;line-height:1.4;">{{ t }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin-top:44px;background:oklch(0.24 0.02 255);color:#fff;border-radius:20px;padding:36px;display:flex;align-items:center;gap:32px;flex-wrap:wrap;">
+    <div style="flex:1;min-width:240px;">
+      <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">A Pety também vai com você.</div>
+      <div style="font-size:14px;opacity:0.85;margin-bottom:16px;">Baixe o app para acompanhar pedidos, agendamentos e o perfil dos seus pets de qualquer lugar.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="border:1px solid oklch(1 0 0/0.3);border-radius:10px;padding:9px 16px;font-size:12px;font-family:'JetBrains Mono',monospace;">App Store (em breve)</div>
+        <div style="border:1px solid oklch(1 0 0/0.3);border-radius:10px;padding:9px 16px;font-size:12px;font-family:'JetBrains Mono',monospace;">Google Play (em breve)</div>
+      </div>
+    </div>
+    <div style="width:88px;height:88px;background:repeating-linear-gradient(45deg,#fff,#fff 4px,oklch(0.24 0.02 255) 4px,oklch(0.24 0.02 255) 8px);border-radius:10px;flex-shrink:0;"></div>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
+    const categories = (p.categories || []).map(c => ({ ...c, letter: c.name[0], onClick: () => p.onCategoryClick(c.id) }));
+    const petTypes = (p.petTypes || []).map(pt => ({ ...pt, onClick: () => p.onPetTypeClick(pt.id) }));
+    const stores = (p.stores || []).map(st => ({ ...st, deliveryFeeLabel: fmt(st.deliveryFee), statusLabel: st.open ? 'Aberta' : 'Fechada', statusColor: st.open ? 'oklch(0.55 0.14 145)' : 'oklch(0.55 0.15 25)', onClick: () => p.onStoreClick(st.id) }));
+    const products = (p.products || []).map(prod => ({ ...prod, onClick: () => p.onProductClick(prod.id), onFavClick: (e) => { e.stopPropagation(); p.onFavToggle(prod.id); }, favColor: (p.favorites || []).includes(prod.id) ? 'oklch(0.68 0.15 40)' : 'oklch(0.8 0.01 250)' }));
+    return {
+      categories, petTypes, stores, products,
+      onGoShop: p.onGoShop, onGoCare: p.onGoCare, onGoPets: p.onGoPets,
+      careItems: [{ name: 'Veterinários' }, { name: 'Banho e tosa' }, { name: 'Hotéis para pets' }, { name: 'Pet sitters' }, { name: 'Passeadores' }, { name: 'Vacinação' }],
+      trustItems: ['Lojas e profissionais verificados', 'Pagamento seguro', 'Acompanhamento de pedidos', 'Avaliações de outros tutores', 'Suporte Pety', 'Proteção de dados'],
+    };
+  }
+}
+
+</script>
+</body>
+</html>

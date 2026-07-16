@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    *{box-sizing:border-box;}
+    body{margin:0;background:oklch(0.985 0.004 80);}
+    a{color:oklch(0.4 0.09 195);text-decoration:none;}
+    a:hover{color:oklch(0.32 0.09 195);text-decoration:underline;}
+    ::-webkit-scrollbar{width:8px;height:8px;}
+    ::-webkit-scrollbar-thumb{background:oklch(0.88 0.01 250);border-radius:8px;}
+    @keyframes petyFade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes petySkeleton{0%{opacity:0.6;}50%{opacity:1;}100%{opacity:0.6;}}
+  </style>
+</helmet>
+
+<div style="font-family:'Inter',sans-serif;color:oklch(0.24 0.02 255);background:oklch(0.985 0.004 80);min-height:100vh;position:relative;padding-bottom:76px;">
+
+  <div style="background:oklch(0.42 0.09 195);color:#fff;text-align:center;font-size:13px;font-weight:600;padding:8px 16px;letter-spacing:0.2px;">
+    {{ announcement }}
+  </div>
+
+  <header style="position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid oklch(0.9 0.01 250);">
+    <div style="max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+      <div onClick="{{ goHome }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0;">
+        <div style="width:34px;height:34px;border-radius:50%;background:oklch(0.42 0.09 195);display:flex;align-items:center;justify-content:center;">
+          <div style="width:14px;height:14px;border-radius:50%;background:oklch(0.85 0.12 95);"></div>
+        </div>
+        <div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;color:oklch(0.42 0.09 195);">Pety</div>
+      </div>
+
+      <div onClick="{{ openLocationModal }}" style="display:flex;flex-direction:column;cursor:pointer;padding:6px 12px;border-radius:10px;border:1px solid oklch(0.9 0.01 250);flex-shrink:0;">
+        <span style="font-size:10px;color:oklch(0.5 0.02 255);font-weight:600;">ENTREGAR EM</span>
+        <span style="font-size:13px;font-weight:700;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ address }}</span>
+      </div>
+
+      <div style="flex:1;min-width:220px;position:relative;">
+        <input value="{{ search }}" onChange="{{ onSearchChange }}" placeholder="Busque por produtos, lojas ou serviços" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid oklch(0.9 0.01 250);background:oklch(0.97 0.005 80);font-size:14px;outline:none;" />
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;flex-shrink:0;">
+        <button onClick="{{ goFavorites }}" style="background:none;border:none;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;color:oklch(0.24 0.02 255);">
+          <div style="width:22px;height:22px;border-radius:6px;border:2px solid currentColor;"></div>
+          <span style="font-size:10px;font-weight:600;">Favoritos</span>
+          <sc-if value="{{ hasFavorites }}"><span style="position:absolute;top:-4px;right:6px;background:oklch(0.68 0.15 40);color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:1px 5px;">{{ favCount }}</span></sc-if>
+        </button>
+        <button onClick="{{ toggleCart }}" style="background:none;border:none;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;color:oklch(0.24 0.02 255);">
+          <div style="width:22px;height:22px;border-radius:6px;background:oklch(0.42 0.09 195);"></div>
+          <span style="font-size:10px;font-weight:600;">Carrinho</span>
+          <sc-if value="{{ hasCartItems }}"><span style="position:absolute;top:-4px;right:0px;background:oklch(0.68 0.15 40);color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:1px 5px;">{{ cartCount }}</span></sc-if>
+        </button>
+        <button onClick="{{ goAccount }}" style="background:oklch(0.42 0.09 195);border:none;color:#fff;font-size:13px;font-weight:700;padding:9px 16px;border-radius:10px;cursor:pointer;">Entrar</button>
+      </div>
+    </div>
+
+    <sc-if value="{{ isDesktopNav }}">
+      <div style="max-width:1280px;margin:0 auto;padding:0 20px 12px;display:flex;gap:26px;">
+        <button onClick="{{ goHome }}" style="background:none;border:none;cursor:pointer;font-size:14px;font-weight:700;padding:4px 0;border-bottom:2px solid {{ navHomeColor }};color:{{ navHomeTextColor }};">Início</button>
+        <button onClick="{{ goShop }}" style="background:none;border:none;cursor:pointer;font-size:14px;font-weight:700;padding:4px 0;border-bottom:2px solid {{ navShopColor }};color:{{ navShopTextColor }};">Comprar</button>
+        <button onClick="{{ goCare }}" style="background:none;border:none;cursor:pointer;font-size:14px;font-weight:700;padding:4px 0;border-bottom:2px solid {{ navCareColor }};color:{{ navCareTextColor }};">Cuidados</button>
+        <button onClick="{{ goPets }}" style="background:none;border:none;cursor:pointer;font-size:14px;font-weight:700;padding:4px 0;border-bottom:2px solid {{ navPetsColor }};color:{{ navPetsTextColor }};">Meus Pets</button>
+        <button onClick="{{ goOrders }}" style="background:none;border:none;cursor:pointer;font-size:14px;font-weight:700;padding:4px 0;border-bottom:2px solid {{ navOrdersColor }};color:{{ navOrdersTextColor }};">Pedidos</button>
+        <button onClick="{{ goFavorites }}" style="background:none;border:none;cursor:pointer;font-size:14px;font-weight:700;padding:4px 0;border-bottom:2px solid {{ navFavColor }};color:{{ navFavTextColor }};">Favoritos</button>
+      </div>
+    </sc-if>
+  </header>
+
+  <sc-if value="{{ screenIsHome }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.Home" hint-size="100%,auto"
+      categories="{{ categories }}" stores="{{ stores }}" products="{{ dailyDeals }}" petTypes="{{ petTypes }}"
+      pets="{{ pets }}" onCategoryClick="{{ onHomeCategoryClick }}" onPetTypeClick="{{ onHomePetTypeClick }}"
+      onProductClick="{{ onProductClick }}" onStoreClick="{{ onStoreClick }}" onGoShop="{{ goShop }}"
+      onGoCare="{{ goCare }}" onGoPets="{{ goPets }}" onFavToggle="{{ toggleFavorite }}" favorites="{{ favorites }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ screenIsShop }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.Shop" hint-size="100%,auto"
+      products="{{ filteredProducts }}" categories="{{ categories }}" petTypes="{{ petTypes }}"
+      filters="{{ filters }}" onFilterChange="{{ onFilterChange }}" onProductClick="{{ onProductClick }}"
+      onAddToCart="{{ addToCart }}" favorites="{{ favorites }}" onFavToggle="{{ toggleFavorite }}"
+      resultCount="{{ filteredProductsCount }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ screenIsProduct }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.ProductDetail" hint-size="100%,auto"
+      product="{{ selectedProduct }}" store="{{ selectedProductStore }}" reviews="{{ selectedProductReviews }}"
+      isFav="{{ selectedProductIsFav }}" onFavToggle="{{ toggleFavorite }}" onAddToCart="{{ addToCart }}"
+      onBack="{{ goShop }}" related="{{ relatedProducts }}" onProductClick="{{ onProductClick }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ screenIsCare }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.Care" hint-size="100%,auto"
+      providers="{{ filteredProviders }}" careCategories="{{ careCategories }}" careCategory="{{ careCategory }}"
+      onCareCategoryChange="{{ onCareCategoryChange }}" onProviderClick="{{ onProviderClick }}"
+      favorites="{{ favorites }}" onFavToggle="{{ toggleFavorite }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ screenIsProvider }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.ProviderDetail" hint-size="100%,auto"
+      provider="{{ selectedProvider }}" services="{{ selectedProviderServices }}"
+      isFav="{{ selectedProviderIsFav }}" onFavToggle="{{ toggleFavorite }}"
+      onBack="{{ goCare }}" onBookService="{{ startBooking }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ screenIsPets }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.Pets" hint-size="100%,auto"
+      pets="{{ pets }}" onPetClick="{{ onPetClick }}" onAddPet="{{ openAddPet }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ screenIsPetDetail }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.PetDetail" hint-size="100%,auto"
+      pet="{{ selectedPet }}" onBack="{{ goPets }}" recommendedProducts="{{ petRecommendedProducts }}"
+      onProductClick="{{ onProductClick }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ screenIsFavorites }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.Favorites" hint-size="100%,auto"
+      favProducts="{{ favProducts }}" favStores="{{ favStores }}" favProviders="{{ favProviders }}"
+      onProductClick="{{ onProductClick }}" onStoreClick="{{ onStoreClick }}" onProviderClick="{{ onProviderClick }}"
+      onFavToggle="{{ toggleFavorite }}" onGoShop="{{ goShop }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ screenIsOrders }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.Orders" hint-size="100%,auto"
+      order="{{ activeOrder }}" appointments="{{ appointments }}" onAdvanceOrder="{{ advanceOrderStatus }}"
+      onGoShop="{{ goShop }}" onGoCare="{{ goCare }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ screenIsAccount }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Pety.Account" hint-size="100%,auto" pets="{{ pets }}" onGoPets="{{ goPets }}"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{ showCart }}">
+    <dc-import name="Pety.CartDrawer" hint-size="100%,100%"
+      cartByStore="{{ cartByStore }}" cartGrandTotal="{{ cartGrandTotal }}" cartCount="{{ cartCount }}"
+      onClose="{{ toggleCart }}" onQtyChange="{{ changeCartQty }}" onRemove="{{ removeFromCart }}"
+      onCheckout="{{ startCheckout }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ checkoutOpen }}">
+    <dc-import name="Pety.Checkout" hint-size="100%,100%"
+      step="{{ checkoutStep }}" data="{{ checkoutData }}" cartByStore="{{ cartByStore }}"
+      cartGrandTotal="{{ cartGrandTotal }}" onChange="{{ onCheckoutFieldChange }}"
+      onNext="{{ checkoutNext }}" onBack="{{ checkoutBack }}" onClose="{{ closeCheckout }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ bookingOpen }}">
+    <dc-import name="Pety.Booking" hint-size="100%,100%"
+      step="{{ bookingStep }}" data="{{ bookingData }}" services="{{ bookingProviderServices }}"
+      provider="{{ bookingProvider }}" pets="{{ pets }}" onChange="{{ onBookingFieldChange }}"
+      onNext="{{ bookingNext }}" onBack="{{ bookingBack }}" onClose="{{ closeBooking }}">
+    </dc-import>
+  </sc-if>
+
+  <sc-if value="{{ showLocationModal }}">
+    <div style="position:fixed;inset:0;background:oklch(0.2 0.02 255 / 0.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;" onClick="{{ closeLocationModalBg }}">
+      <div style="background:#fff;border-radius:16px;padding:24px;width:100%;max-width:420px;animation:petyFade 0.2s ease;" onClick="{{ stopProp }}">
+        <div style="font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px;">Onde devemos entregar?</div>
+        <div style="font-size:13px;color:oklch(0.5 0.02 255);margin-bottom:16px;">Informe seu CEP para ver lojas e prazos da sua região.</div>
+        <input value="{{ cepInput }}" onChange="{{ onCepChange }}" placeholder="00000-000" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid oklch(0.88 0.01 250);font-size:14px;margin-bottom:12px;outline:none;" />
+        <button onClick="{{ confirmLocation }}" style="width:100%;padding:12px;border-radius:10px;border:none;background:oklch(0.42 0.09 195);color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Confirmar endereço</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}">
+    <div style="position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:oklch(0.24 0.02 255);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:90;animation:petyFade 0.2s ease;">{{ toast }}</div>
+  </sc-if>
+
+  <footer style="background:oklch(0.42 0.09 195);color:#fff;margin-top:40px;padding:40px 20px 24px;">
+    <div style="max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px;font-size:13px;">
+      <div>
+        <div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;margin-bottom:10px;">Pety</div>
+        <div style="opacity:0.85;line-height:1.6;">Tudo para o seu pet, onde você estiver.</div>
+      </div>
+      <div><div style="font-weight:700;margin-bottom:10px;">Pety</div><div style="opacity:0.85;line-height:2;">Sobre a Pety<br/>Como funciona<br/>Vender na Pety<br/>Oferecer serviços</div></div>
+      <div><div style="font-weight:700;margin-bottom:10px;">Ajuda</div><div style="opacity:0.85;line-height:2;">Central de ajuda<br/>Contato<br/>Política de privacidade<br/>Termos de uso</div></div>
+      <div><div style="font-weight:700;margin-bottom:10px;">Newsletter</div><div style="display:flex;gap:8px;"><input placeholder="seu@email.com" style="flex:1;min-width:0;padding:9px 10px;border-radius:8px;border:none;font-size:12px;"/><button style="background:oklch(0.85 0.12 95);color:oklch(0.3 0.05 80);border:none;border-radius:8px;padding:9px 12px;font-weight:700;font-size:12px;cursor:pointer;">Assinar</button></div></div>
+    </div>
+    <div style="max-width:1280px;margin:24px auto 0;border-top:1px solid oklch(1 0 0 / 0.2);padding-top:16px;font-size:12px;opacity:0.75;">© 2026 Pety. Plataforma fictícia para fins de demonstração.</div>
+  </footer>
+
+  <sc-if value="{{ isMobileNav }}">
+    <div style="position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid oklch(0.9 0.01 250);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:50;">
+      <button onClick="{{ goHome }}" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ navHomeTextColor }};">
+        <div style="width:20px;height:20px;border-radius:5px;border:2px solid currentColor;"></div><span style="font-size:10px;font-weight:700;">Início</span>
+      </button>
+      <button onClick="{{ goShop }}" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ navShopTextColor }};">
+        <div style="width:20px;height:20px;border-radius:5px;border:2px solid currentColor;"></div><span style="font-size:10px;font-weight:700;">Comprar</span>
+      </button>
+      <button onClick="{{ goCare }}" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ navCareTextColor }};">
+        <div style="width:20px;height:20px;border-radius:5px;border:2px solid currentColor;"></div><span style="font-size:10px;font-weight:700;">Cuidados</span>
+      </button>
+      <button onClick="{{ goOrders }}" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ navOrdersTextColor }};">
+        <div style="width:20px;height:20px;border-radius:5px;border:2px solid currentColor;"></div><span style="font-size:10px;font-weight:700;">Pedidos</span>
+      </button>
+      <button onClick="{{ goPets }}" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ navPetsTextColor }};">
+        <div style="width:20px;height:20px;border-radius:5px;border:2px solid currentColor;"></div><span style="font-size:10px;font-weight:700;">Perfil</span>
+      </button>
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  state = {
+    ready: false,
+    screen: 'home',
+    address: 'Rua Harmonia, 200 - São Paulo, SP',
+    cep: '', cepInput: '',
+    search: '',
+    filters: { pet: 'all', category: 'all', sort: 'relevancia' },
+    selectedProductId: null,
+    selectedProviderId: null,
+    selectedPetId: null,
+    careCategory: 'all',
+    favorites: [],
+    cart: [],
+    showCart: false,
+    showLocationModal: false,
+    checkoutStep: 0,
+    checkoutData: { name: '', email: '', phone: '', addressLine: 'Rua Harmonia, 200, apto 42 - São Paulo, SP', deliveryMethod: 'standard', deliveryTime: 'Hoje, entre 18:00 e 19:00', payment: 'pix' },
+    bookingStep: 0,
+    bookingData: { serviceId: null, petId: null, date: '', time: '', notes: '', payment: 'pix' },
+    activeOrder: null,
+    appointments: [],
+    toast: null,
+    isMobile: false,
+  };
+
+  async componentDidMount() {
+    const mod = await import('./pety-data.js');
+    this.data = mod;
+    this._checkMobile = () => this.setState({ isMobile: window.innerWidth < 880 });
+    window.addEventListener('resize', this._checkMobile);
+    this._checkMobile();
+    this.setState({
+      ready: true,
+      categories: mod.CATEGORIES,
+      stores: mod.STORES,
+      products: mod.PRODUCTS,
+      providers: mod.PROVIDERS,
+      services: mod.SERVICES,
+      careCategories: mod.CARE_CATEGORIES,
+      petTypes: mod.PET_TYPES,
+      pets: mod.PETS,
+      reviews: mod.REVIEWS,
+    });
+  }
+
+  componentWillUnmount() { window.removeEventListener('resize', this._checkMobile); }
+
+  showToast(msg) { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: null }), 2200); }
+  scrollTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  goHome = () => { this.setState({ screen: 'home' }); this.scrollTop(); };
+  goShop = () => { this.setState({ screen: 'shop' }); this.scrollTop(); };
+  goCare = () => { this.setState({ screen: 'care' }); this.scrollTop(); };
+  goPets = () => { this.setState({ screen: 'pets' }); this.scrollTop(); };
+  goOrders = () => { this.setState({ screen: 'orders' }); this.scrollTop(); };
+  goFavorites = () => { this.setState({ screen: 'favorites' }); this.scrollTop(); };
+  goAccount = () => { this.setState({ screen: 'account' }); this.scrollTop(); };
+
+  onSearchChange = (e) => this.setState({ search: e.target.value });
+
+  openLocationModal = () => this.setState({ showLocationModal: true, cepInput: this.state.cep });
+  closeLocationModalBg = () => this.setState({ showLocationModal: false });
+  stopProp = (e) => e.stopPropagation();
+  onCepChange = (e) => this.setState({ cepInput: e.target.value });
+  confirmLocation = () => {
+    const cep = this.state.cepInput || this.state.cep;
+    this.setState({ showLocationModal: false, cep, address: cep ? `CEP ${cep} - São Paulo, SP` : this.state.address });
+    this.showToast('Endereço atualizado!');
+  };
+
+  onHomeCategoryClick = (catId) => this.setState({ screen: 'shop', filters: { ...this.state.filters, category: catId } });
+  onHomePetTypeClick = (petId) => this.setState({ screen: 'shop', filters: { ...this.state.filters, pet: petId } });
+  onFilterChange = (patch) => this.setState({ filters: { ...this.state.filters, ...patch } });
+
+  onProductClick = (id) => { this.setState({ screen: 'product', selectedProductId: id }); this.scrollTop(); };
+  onStoreClick = (id) => { this.setState({ screen: 'shop' }); };
+  onProviderClick = (id) => { this.setState({ screen: 'provider', selectedProviderId: id }); this.scrollTop(); };
+  onPetClick = (id) => { this.setState({ screen: 'pet-detail', selectedPetId: id }); this.scrollTop(); };
+  onCareCategoryChange = (id) => this.setState({ careCategory: id });
+
+  openAddPet = () => this.showToast('Cadastro de novo pet em breve nesta demonstração.');
+
+  toggleFavorite = (id) => {
+    const favs = this.state.favorites.includes(id) ? this.state.favorites.filter(f => f !== id) : [...this.state.favorites, id];
+    this.setState({ favorites: favs });
+  };
+
+  addToCart = (product, qty = 1) => {
+    const cart = [...this.state.cart];
+    const existing = cart.find(c => c.productId === product.id);
+    if (existing) existing.qty += qty; else cart.push({ productId: product.id, storeId: product.storeId, qty });
+    this.setState({ cart, showCart: true });
+    this.showToast(`${product.name} adicionado ao carrinho`);
+  };
+  changeCartQty = (productId, delta) => {
+    const cart = this.state.cart.map(c => c.productId === productId ? { ...c, qty: Math.max(1, c.qty + delta) } : c);
+    this.setState({ cart });
+  };
+  removeFromCart = (productId) => this.setState({ cart: this.state.cart.filter(c => c.productId !== productId) });
+  toggleCart = () => this.setState({ showCart: !this.state.showCart });
+
+  startCheckout = () => this.setState({ showCart: false, checkoutStep: 1 });
+  closeCheckout = () => this.setState({ checkoutStep: 0 });
+  onCheckoutFieldChange = (patch) => this.setState({ checkoutData: { ...this.state.checkoutData, ...patch } });
+  checkoutNext = () => {
+    if (this.state.checkoutStep >= 5) {
+      this.setState({
+        checkoutStep: 0, cart: [],
+        activeOrder: { id: 'PY' + Math.floor(1000 + Math.random() * 9000), statusIndex: 0, total: this.getCartGrandTotal(), placedAt: new Date().toLocaleString('pt-BR') },
+        screen: 'orders',
+      });
+      this.showToast('Pedido confirmado! Agora é só acompanhar a entrega.');
+      this.scrollTop();
+    } else {
+      this.setState({ checkoutStep: this.state.checkoutStep + 1 });
+    }
+  };
+  checkoutBack = () => this.setState({ checkoutStep: Math.max(1, this.state.checkoutStep - 1) });
+
+  startBooking = (serviceId) => this.setState({ bookingStep: 1, bookingData: { ...this.state.bookingData, serviceId } });
+  closeBooking = () => this.setState({ bookingStep: 0 });
+  onBookingFieldChange = (patch) => this.setState({ bookingData: { ...this.state.bookingData, ...patch } });
+  bookingNext = () => {
+    if (this.state.bookingStep >= 5) {
+      const svc = (this.data.SERVICES || []).find(s => s.id === this.state.bookingData.serviceId);
+      const prov = (this.data.PROVIDERS || []).find(p => p.id === this.state.selectedProviderId);
+      this.setState({
+        bookingStep: 0,
+        appointments: [...this.state.appointments, { id: 'AG' + Math.floor(100 + Math.random() * 900), service: svc, provider: prov, status: 'Confirmado', date: this.state.bookingData.date, time: this.state.bookingData.time }],
+        screen: 'orders',
+      });
+      this.showToast('Agendamento confirmado! Enviaremos um lembrete antes do horário.');
+      this.scrollTop();
+    } else {
+      this.setState({ bookingStep: this.state.bookingStep + 1 });
+    }
+  };
+  bookingBack = () => this.setState({ bookingStep: Math.max(1, this.state.bookingStep - 1) });
+
+  advanceOrderStatus = () => {
+    if (!this.state.activeOrder) return;
+    const order = { ...this.state.activeOrder, statusIndex: Math.min(6, this.state.activeOrder.statusIndex + 1) };
+    this.setState({ activeOrder: order });
+  };
+
+  getCartGrandTotal() {
+    const products = this.state.products || [];
+    let total = 0;
+    const byStore = {};
+    this.state.cart.forEach(c => {
+      const p = products.find(pp => pp.id === c.productId); if (!p) return;
+      byStore[p.storeId] = byStore[p.storeId] || 0;
+      byStore[p.storeId] += (p.promoPrice || p.price) * c.qty;
+    });
+    total = Object.values(byStore).reduce((a, b) => a + b, 0);
+    const stores = this.state.stores || [];
+    Object.keys(byStore).forEach(sid => { const s = stores.find(x => x.id === sid); if (s) total += s.deliveryFee; });
+    return total;
+  }
+
+  renderVals() {
+    if (!this.state.ready) return { screenIsHome: true, categories: [], stores: [], dailyDeals: [], pets: [], petTypes: [], announcement: 'Carregando a Pety...' };
+    const { categories, stores, products, providers, services, careCategories, petTypes, pets, reviews } = this.state;
+    const s = this.state;
+
+    const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
+
+    let filteredProducts = products.filter(p => {
+      if (s.filters.pet !== 'all' && p.pet !== s.filters.pet) return false;
+      if (s.filters.category !== 'all' && p.category !== s.filters.category) return false;
+      if (s.search && !(`${p.name} ${p.brand}`.toLowerCase().includes(s.search.toLowerCase()))) return false;
+      return true;
+    });
+    const sortFns = {
+      relevancia: null,
+      menor_preco: (a, b) => (a.promoPrice || a.price) - (b.promoPrice || b.price),
+      maior_preco: (a, b) => (b.promoPrice || b.price) - (a.promoPrice || a.price),
+      mais_vendidos: (a, b) => b.reviews - a.reviews,
+      melhor_avaliados: (a, b) => b.rating - a.rating,
+    };
+    if (sortFns[s.filters.sort]) filteredProducts = [...filteredProducts].sort(sortFns[s.filters.sort]);
+    filteredProducts = filteredProducts.map(p => ({ ...p, storeName: stores.find(st => st.id === p.storeId)?.name, priceLabel: fmt(p.promoPrice || p.price), originalPriceLabel: p.promoPrice ? fmt(p.price) : null, pixLabel: fmt(p.pix), discountPct: p.promoPrice ? Math.round((1 - p.promoPrice / p.price) * 100) : null }));
+
+    const dailyDeals = products.filter(p => p.promoPrice).map(p => ({ ...p, priceLabel: fmt(p.promoPrice), originalPriceLabel: fmt(p.price), discountPct: Math.round((1 - p.promoPrice / p.price) * 100) })).slice(0, 8);
+
+    const selectedProduct = s.selectedProductId ? (() => { const p = products.find(x => x.id === s.selectedProductId); return p ? { ...p, priceLabel: fmt(p.promoPrice || p.price), originalPriceLabel: p.promoPrice ? fmt(p.price) : null, pixLabel: fmt(p.pix), discountPct: p.promoPrice ? Math.round((1 - p.promoPrice / p.price) * 100) : null } : null; })() : null;
+    const selectedProductStore = selectedProduct ? stores.find(st => st.id === selectedProduct.storeId) : null;
+    const selectedProductReviews = reviews.filter(r => r.target === s.selectedProductId);
+    const relatedProducts = selectedProduct ? products.filter(p => p.category === selectedProduct.category && p.id !== selectedProduct.id).slice(0, 4).map(p => ({ ...p, priceLabel: fmt(p.promoPrice || p.price) })) : [];
+
+    const filteredProviders = providers.filter(p => s.careCategory === 'all' || p.category === s.careCategory);
+
+    const selectedProvider = s.selectedProviderId ? providers.find(p => p.id === s.selectedProviderId) : null;
+    const selectedProviderServices = selectedProvider ? services.filter(sv => sv.providerId === selectedProvider.id).map(sv => ({ ...sv, priceLabel: fmt(sv.price) })) : [];
+
+    const selectedPet = s.selectedPetId ? pets.find(p => p.id === s.selectedPetId) : null;
+    const petRecommendedProducts = selectedPet ? products.filter(p => (selectedPet.species === 'Cão' && p.pet === 'cachorro') || (selectedPet.species === 'Gato' && p.pet === 'gato') || (selectedPet.species === 'Ave' && p.pet === 'ave')).slice(0, 4).map(p => ({ ...p, priceLabel: fmt(p.promoPrice || p.price) })) : [];
+
+    const favProducts = products.filter(p => s.favorites.includes(p.id)).map(p => ({ ...p, priceLabel: fmt(p.promoPrice || p.price) }));
+    const favStores = stores.filter(st => s.favorites.includes(st.id));
+    const favProviders = providers.filter(pv => s.favorites.includes(pv.id));
+
+    const cartByStore = Object.values(s.cart.reduce((acc, c) => {
+      const p = products.find(pp => pp.id === c.productId); if (!p) return acc;
+      acc[p.storeId] = acc[p.storeId] || { store: stores.find(st => st.id === p.storeId), items: [], subtotal: 0 };
+      const lineTotal = (p.promoPrice || p.price) * c.qty;
+      acc[p.storeId].items.push({ product: p, qty: c.qty, lineTotal, lineTotalLabel: fmt(lineTotal), unitLabel: fmt(p.promoPrice || p.price) });
+      acc[p.storeId].subtotal += lineTotal;
+      return acc;
+    }, {})).map(g => ({ ...g, subtotalLabel: fmt(g.subtotal), deliveryFeeLabel: fmt(g.store.deliveryFee), minOrderWarning: g.subtotal < g.store.minOrder, totalWithFeeLabel: fmt(g.subtotal + g.store.deliveryFee) }));
+
+    const cartGrandTotal = this.getCartGrandTotal();
+    const cartCount = s.cart.reduce((a, c) => a + c.qty, 0);
+
+    const bookingProvider = s.selectedProviderId ? providers.find(p => p.id === s.selectedProviderId) : null;
+    const bookingProviderServices = bookingProvider ? services.filter(sv => sv.providerId === bookingProvider.id).map(sv => ({ ...sv, priceLabel: fmt(sv.price) })) : [];
+
+    const navColor = (name) => s.screen === name ? 'oklch(0.42 0.09 195)' : 'transparent';
+    const navTextColor = (name) => s.screen === name ? 'oklch(0.42 0.09 195)' : 'oklch(0.24 0.02 255)';
+
+    return {
+      announcement: 'Frete grátis em lojas selecionadas esta semana · Cadastre seu pet e receba recomendações personalizadas',
+      address: s.address, search: s.search, onSearchChange: this.onSearchChange,
+      goHome: this.goHome, goShop: this.goShop, goCare: this.goCare, goPets: this.goPets, goOrders: this.goOrders, goFavorites: this.goFavorites, goAccount: this.goAccount,
+      openLocationModal: this.openLocationModal, closeLocationModalBg: this.closeLocationModalBg, stopProp: this.stopProp,
+      cepInput: s.cepInput, onCepChange: this.onCepChange, confirmLocation: this.confirmLocation, showLocationModal: s.showLocationModal,
+      isDesktopNav: !s.isMobile, isMobileNav: s.isMobile,
+      navHomeColor: navColor('home'), navShopColor: navColor('shop'), navCareColor: navColor('care'), navPetsColor: navColor('pets'), navOrdersColor: navColor('orders'), navFavColor: navColor('favorites'),
+      navHomeTextColor: navTextColor('home'), navShopTextColor: navTextColor('shop'), navCareTextColor: navTextColor('care'), navPetsTextColor: navTextColor('pets'), navOrdersTextColor: navTextColor('orders'), navFavTextColor: navTextColor('favorites'),
+      hasFavorites: s.favorites.length > 0, favCount: s.favorites.length,
+      hasCartItems: cartCount > 0, cartCount,
+      toggleCart: this.toggleCart, showCart: s.showCart,
+      toast: s.toast,
+
+      screenIsHome: s.screen === 'home', screenIsShop: s.screen === 'shop', screenIsProduct: s.screen === 'product',
+      screenIsCare: s.screen === 'care', screenIsProvider: s.screen === 'provider', screenIsPets: s.screen === 'pets',
+      screenIsPetDetail: s.screen === 'pet-detail', screenIsFavorites: s.screen === 'favorites', screenIsOrders: s.screen === 'orders', screenIsAccount: s.screen === 'account',
+
+      categories, stores, dailyDeals, pets, petTypes, favorites: s.favorites,
+      onHomeCategoryClick: this.onHomeCategoryClick, onHomePetTypeClick: this.onHomePetTypeClick,
+      onProductClick: this.onProductClick, onStoreClick: this.onStoreClick, toggleFavorite: this.toggleFavorite,
+
+      filteredProducts, filteredProductsCount: filteredProducts.length, petTypes, filters: s.filters, onFilterChange: this.onFilterChange, addToCart: this.addToCart,
+
+      selectedProduct, selectedProductStore, selectedProductReviews, selectedProductIsFav: selectedProduct ? s.favorites.includes(selectedProduct.id) : false, relatedProducts,
+
+      filteredProviders, careCategories, careCategory: s.careCategory, onCareCategoryChange: this.onCareCategoryChange, onProviderClick: this.onProviderClick,
+
+      selectedProvider, selectedProviderServices, selectedProviderIsFav: selectedProvider ? s.favorites.includes(selectedProvider.id) : false, startBooking: this.startBooking,
+
+      onPetClick: this.onPetClick, openAddPet: this.openAddPet,
+      selectedPet, petRecommendedProducts,
+
+      favProducts, favStores, favProviders,
+
+      cartByStore, cartGrandTotal: fmt(cartGrandTotal), changeCartQty: this.changeCartQty, removeFromCart: this.removeFromCart, startCheckout: this.startCheckout,
+
+      checkoutOpen: s.checkoutStep > 0, checkoutStep: s.checkoutStep, checkoutData: s.checkoutData, onCheckoutFieldChange: this.onCheckoutFieldChange, checkoutNext: this.checkoutNext, checkoutBack: this.checkoutBack, closeCheckout: this.closeCheckout,
+
+      bookingOpen: s.bookingStep > 0, bookingStep: s.bookingStep, bookingData: s.bookingData, bookingProvider, bookingProviderServices, onBookingFieldChange: this.onBookingFieldChange, bookingNext: this.bookingNext, bookingBack: this.bookingBack, closeBooking: this.closeBooking,
+
+      activeOrder: s.activeOrder, appointments: s.appointments, advanceOrderStatus: this.advanceOrderStatus,
+    };
+  }
+}
+
+</script>
+</body>
+</html>

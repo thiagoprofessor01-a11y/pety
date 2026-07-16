@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="max-width:1000px;margin:0 auto;padding:24px 20px 40px;animation:petyFade 0.2s ease;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+    <div style="font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;">Meus Pets</div>
+    <button onClick="{{ onAddPet }}" style="background:oklch(0.42 0.09 195);color:#fff;border:none;padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;">+ Cadastrar pet</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+    <sc-for list="{{ pets }}" as="pet" hint-placeholder-count="3">
+      <div onClick="{{ pet.onClick }}" style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:16px;padding:18px;cursor:pointer;">
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px;">
+          <div style="width:56px;height:56px;border-radius:50%;flex-shrink:0;background:repeating-linear-gradient(135deg, oklch(0.9 0.05 95), oklch(0.9 0.05 95) 6px, oklch(0.85 0.07 95) 6px, oklch(0.85 0.07 95) 12px);"></div>
+          <div>
+            <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:17px;">{{ pet.name }}</div>
+            <div style="font-size:12px;color:oklch(0.5 0.02 255);">{{ pet.breed }} · {{ pet.age }}</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:oklch(0.3 0.02 255);margin-bottom:6px;">Peso: {{ pet.weight }}</div>
+        <sc-if value="{{ pet.hasAlert }}"><div style="font-size:11px;font-weight:700;color:oklch(0.6 0.14 60);background:oklch(0.75 0.14 80 / 0.2);border-radius:8px;padding:6px 10px;">{{ pet.alertText }}</div></sc-if>
+        <div style="font-size:12px;color:oklch(0.42 0.09 195);font-weight:600;margin-top:8px;">{{ pet.nextEvent }}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const pets = (p.pets || []).map(pet => ({ ...pet, onClick: () => p.onPetClick(pet.id), hasAlert: (pet.alerts || []).length > 0, alertText: (pet.alerts || [])[0] }));
+    return { pets, onAddPet: p.onAddPet };
+  }
+}
+
+</script>
+</body>
+</html>

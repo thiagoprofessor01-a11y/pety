@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<sc-if value="{{ provider }}" hint-placeholder-val="{{ true }}">
+<div style="max-width:1000px;margin:0 auto;padding:24px 20px 40px;animation:petyFade 0.2s ease;">
+  <button onClick="{{ onBack }}" style="background:none;border:none;color:oklch(0.42 0.09 195);font-weight:700;font-size:13px;cursor:pointer;margin-bottom:16px;">← Voltar para Cuidados</button>
+
+  <div style="height:140px;border-radius:16px;background:repeating-linear-gradient(135deg, oklch(0.95 0.03 40), oklch(0.95 0.03 40) 10px, oklch(0.9 0.04 40) 10px, oklch(0.9 0.04 40) 20px);margin-bottom:-40px;"></div>
+  <div style="display:flex;gap:16px;align-items:flex-end;padding:0 8px;margin-bottom:16px;">
+    <div style="width:88px;height:88px;border-radius:20px;background:oklch(0.42 0.09 195);border:4px solid #fff;flex-shrink:0;"></div>
+    <div style="flex:1;min-width:0;padding-bottom:6px;">
+      <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:800;display:flex;align-items:center;gap:6px;">{{ provider.name }} <sc-if value="{{ provider.verified }}"><span style="font-size:13px;color:oklch(0.55 0.14 145);">✓ Verificado</span></sc-if></div>
+      <div style="font-size:13px;color:oklch(0.5 0.02 255);">{{ provider.type }} · ★ {{ provider.rating }} ({{ provider.reviews }}) · {{ provider.distanceKm }} km</div>
+    </div>
+    <button onClick="{{ onFavClick }}" style="border:1px solid oklch(0.9 0.01 250);background:#fff;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;color:{{ favColor }};margin-bottom:6px;">♥ Favoritar</button>
+  </div>
+
+  <div style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:14px;padding:18px;font-size:13px;color:oklch(0.3 0.02 255);line-height:1.7;margin-bottom:24px;">{{ provider.bio }}</div>
+
+  <div style="font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:700;margin-bottom:14px;">Serviços disponíveis</div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:28px;">
+    <sc-for list="{{ services }}" as="sv" hint-placeholder-count="3">
+      <div style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-weight:700;font-size:14px;">{{ sv.name }}</div>
+          <div style="font-size:12px;color:oklch(0.5 0.02 255);">{{ sv.duration }} min</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="font-size:16px;font-weight:800;">{{ sv.priceLabel }}</div>
+          <button onClick="{{ sv.onBook }}" style="background:oklch(0.42 0.09 195);color:#fff;border:none;padding:9px 18px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">Agendar</button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="background:oklch(0.75 0.14 80 / 0.18);border-radius:12px;padding:14px 16px;font-size:12px;color:oklch(0.35 0.1 60);font-weight:600;">Em caso de emergência, procure imediatamente um hospital veterinário ou serviço de urgência.</div>
+</div>
+</sc-if>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const services = (p.services || []).map(sv => ({ ...sv, onBook: () => p.onBookService(sv.id) }));
+    return { provider: p.provider, services, onBack: p.onBack, onFavClick: () => p.provider && p.onFavToggle(p.provider.id), favColor: p.isFav ? 'oklch(0.68 0.15 40)' : 'oklch(0.24 0.02 255)' };
+  }
+}
+
+</script>
+</body>
+</html>

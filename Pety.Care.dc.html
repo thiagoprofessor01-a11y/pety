@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="max-width:1280px;margin:0 auto;padding:24px 20px 40px;animation:petyFade 0.2s ease;">
+  <div style="font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;margin-bottom:6px;">Cuidados para o seu melhor amigo</div>
+  <div style="font-size:14px;color:oklch(0.5 0.02 255);margin-bottom:20px;">A Pety não substitui o atendimento veterinário de emergência. Em caso de urgência, procure imediatamente um hospital veterinário.</div>
+
+  <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:20px;">
+    <sc-for list="{{ careCategoryOptions }}" as="c" hint-placeholder-count="8">
+      <button onClick="{{ c.onClick }}" style="flex-shrink:0;padding:10px 18px;border-radius:999px;border:1px solid oklch(0.9 0.01 250);background:{{ c.bg }};color:{{ c.color }};font-size:13px;font-weight:700;cursor:pointer;">{{ c.name }}</button>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;">
+    <sc-for list="{{ providers }}" as="prov" hint-placeholder-count="4">
+      <div onClick="{{ prov.onClick }}" style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:16px;padding:16px;cursor:pointer;position:relative;">
+        <button onClick="{{ prov.onFavClick }}" style="position:absolute;top:16px;right:16px;background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:50%;width:26px;height:26px;cursor:pointer;color:{{ prov.favColor }};font-size:13px;">♥</button>
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">
+          <div style="width:52px;height:52px;border-radius:14px;flex-shrink:0;background:repeating-linear-gradient(135deg, oklch(0.95 0.03 40), oklch(0.95 0.03 40) 6px, oklch(0.9 0.04 40) 6px, oklch(0.9 0.04 40) 12px);"></div>
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:14px;display:flex;align-items:center;gap:4px;">{{ prov.name }} <sc-if value="{{ prov.verified }}"><span style="color:oklch(0.55 0.14 145);font-size:11px;">✓</span></sc-if></div>
+            <div style="font-size:12px;color:oklch(0.5 0.02 255);">{{ prov.type }}</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:oklch(0.5 0.02 255);margin-bottom:6px;">★ {{ prov.rating }} ({{ prov.reviews }}) · {{ prov.distanceKm }} km · {{ prov.locationType }}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11px;color:oklch(0.5 0.02 255);">A partir de</div>
+            <div style="font-size:16px;font-weight:800;">{{ prov.priceFromLabel }}</div>
+          </div>
+          <button style="background:oklch(0.42 0.09 195);color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">Agendar</button>
+        </div>
+        <div style="font-size:11px;color:oklch(0.42 0.09 195);font-weight:600;margin-top:8px;">Próximo horário: {{ prov.nextSlot }}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
+    const careCategoryOptions = [{ id: 'all', name: 'Todos' }, ...(p.careCategories || [])].map(c => ({ ...c, onClick: () => p.onCareCategoryChange(c.id), bg: p.careCategory === c.id ? 'oklch(0.42 0.09 195)' : '#fff', color: p.careCategory === c.id ? '#fff' : 'oklch(0.24 0.02 255)' }));
+    const providers = (p.providers || []).map(prov => ({ ...prov, priceFromLabel: fmt(prov.priceFrom), onClick: () => p.onProviderClick(prov.id), onFavClick: (e) => { e.stopPropagation(); p.onFavToggle(prov.id); }, favColor: (p.favorites || []).includes(prov.id) ? 'oklch(0.68 0.15 40)' : 'oklch(0.8 0.01 250)' }));
+    return { careCategoryOptions, providers };
+  }
+}
+
+</script>
+</body>
+</html>

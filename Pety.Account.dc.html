@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="max-width:800px;margin:0 auto;padding:24px 20px 40px;animation:petyFade 0.2s ease;">
+  <div style="font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;margin-bottom:20px;">Minha conta</div>
+  <div style="display:flex;gap:16px;align-items:center;background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:16px;padding:18px;margin-bottom:20px;">
+    <div style="width:56px;height:56px;border-radius:50%;background:oklch(0.42 0.09 195);flex-shrink:0;"></div>
+    <div>
+      <div style="font-weight:700;font-size:16px;">Tutor(a) Pety</div>
+      <div style="font-size:12px;color:oklch(0.5 0.02 255);">tutor@email.com · {{ petCount }} pet(s) cadastrado(s)</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    <sc-for list="{{ menuItems }}" as="m" hint-placeholder-count="8">
+      <div onClick="{{ m.onClick }}" style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:12px;padding:16px;font-size:13px;font-weight:600;cursor:pointer;">{{ m.name }}</div>
+    </sc-for>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const items = ['Meus pets', 'Endereços', 'Métodos de pagamento', 'Cupons e créditos', 'Notificações', 'Avaliações', 'Privacidade', 'Segurança da conta'];
+    return { petCount: (p.pets || []).length, menuItems: items.map(name => ({ name, onClick: name === 'Meus pets' ? p.onGoPets : () => {} })) };
+  }
+}
+
+</script>
+</body>
+</html>

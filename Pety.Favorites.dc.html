@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="max-width:1100px;margin:0 auto;padding:24px 20px 40px;animation:petyFade 0.2s ease;">
+  <div style="font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;margin-bottom:4px;">Favoritos</div>
+  <div style="font-size:13px;color:oklch(0.5 0.02 255);margin-bottom:24px;">Guarde aqui tudo que faz o rabinho balançar.</div>
+
+  <sc-if value="{{ isEmpty }}">
+    <div style="text-align:center;padding:60px 20px;background:#fff;border-radius:16px;border:1px solid oklch(0.9 0.01 250);">
+      <div style="font-size:15px;font-weight:700;margin-bottom:8px;">Você ainda não tem favoritos</div>
+      <button onClick="{{ onGoShop }}" style="background:oklch(0.42 0.09 195);color:#fff;border:none;padding:11px 20px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;margin-top:8px;">Explorar produtos</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasProducts }}" hint-placeholder-val="{{ true }}">
+    <div style="font-weight:700;font-size:15px;margin-bottom:12px;">Produtos</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:28px;">
+      <sc-for list="{{ favProducts }}" as="prod" hint-placeholder-count="3">
+        <div onClick="{{ prod.onClick }}" style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:12px;padding:12px;cursor:pointer;position:relative;">
+          <button onClick="{{ prod.onUnfav }}" style="position:absolute;top:18px;right:18px;background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:50%;width:24px;height:24px;cursor:pointer;color:oklch(0.68 0.15 40);font-size:12px;">♥</button>
+          <div style="width:100%;height:90px;border-radius:8px;margin-bottom:8px;background:repeating-linear-gradient(135deg, oklch(0.95 0.02 195), oklch(0.95 0.02 195) 8px, oklch(0.9 0.03 195) 8px, oklch(0.9 0.03 195) 16px);"></div>
+          <div style="font-size:12px;font-weight:600;min-height:32px;">{{ prod.name }}</div>
+          <div style="font-size:14px;font-weight:800;">{{ prod.priceLabel }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasStores }}" hint-placeholder-val="{{ true }}">
+    <div style="font-weight:700;font-size:15px;margin-bottom:12px;">Lojas</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:28px;">
+      <sc-for list="{{ favStores }}" as="st" hint-placeholder-count="2">
+        <div onClick="{{ st.onClick }}" style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:12px;padding:14px;cursor:pointer;">
+          <div style="font-weight:700;font-size:14px;">{{ st.name }}</div>
+          <div style="font-size:12px;color:oklch(0.5 0.02 255);">★ {{ st.rating }} · {{ st.distanceKm }} km</div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasProviders }}" hint-placeholder-val="{{ true }}">
+    <div style="font-weight:700;font-size:15px;margin-bottom:12px;">Profissionais e serviços</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;">
+      <sc-for list="{{ favProviders }}" as="pv" hint-placeholder-count="2">
+        <div onClick="{{ pv.onClick }}" style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:12px;padding:14px;cursor:pointer;">
+          <div style="font-weight:700;font-size:14px;">{{ pv.name }}</div>
+          <div style="font-size:12px;color:oklch(0.5 0.02 255);">{{ pv.type }} · ★ {{ pv.rating }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const favProducts = (p.favProducts || []).map(prod => ({ ...prod, onClick: () => p.onProductClick(prod.id), onUnfav: (e) => { e.stopPropagation(); p.onFavToggle(prod.id); } }));
+    const favStores = (p.favStores || []).map(st => ({ ...st, onClick: () => p.onStoreClick(st.id) }));
+    const favProviders = (p.favProviders || []).map(pv => ({ ...pv, onClick: () => p.onProviderClick(pv.id) }));
+    const isEmpty = favProducts.length === 0 && favStores.length === 0 && favProviders.length === 0;
+    return { favProducts, favStores, favProviders, hasProducts: favProducts.length > 0, hasStores: favStores.length > 0, hasProviders: favProviders.length > 0, isEmpty, onGoShop: p.onGoShop };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="position:fixed;inset:0;background:oklch(0.985 0.004 80);z-index:75;overflow-y:auto;animation:petyFade 0.2s ease;">
+  <div style="max-width:640px;margin:0 auto;padding:24px 20px 60px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:800;">Agendar cuidado</div>
+      <button onClick="{{ onClose }}" style="background:none;border:1px solid oklch(0.9 0.01 250);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px;">✕</button>
+    </div>
+    <div style="font-size:13px;color:oklch(0.5 0.02 255);margin-bottom:20px;">{{ serviceName }} · {{ providerName }}</div>
+
+    <div style="display:flex;gap:6px;margin-bottom:28px;">
+      <sc-for list="{{ stepDots }}" as="d" hint-placeholder-count="5">
+        <div style="flex:1;height:4px;border-radius:4px;background:{{ d.color }};"></div>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ isStep1 }}">
+      <div style="font-weight:700;font-size:16px;margin-bottom:14px;">1. Escolha o pet</div>
+      <sc-for list="{{ petOptions }}" as="opt" hint-placeholder-count="3">
+        <div onClick="{{ opt.onClick }}" style="border:1px solid {{ opt.border }};background:{{ opt.bg }};border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:13px;font-weight:600;">{{ opt.label }}</div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ isStep2 }}">
+      <div style="font-weight:700;font-size:16px;margin-bottom:14px;">2. Data e horário</div>
+      <input type="date" value="{{ data.date }}" onChange="{{ onDate }}" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid oklch(0.88 0.01 250);font-size:14px;margin-bottom:10px;" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <sc-for list="{{ timeOptions }}" as="t" hint-placeholder-count="4">
+          <button onClick="{{ t.onClick }}" style="border:1px solid {{ t.border }};background:{{ t.bg }};color:{{ t.color }};padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">{{ t.label }}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isStep3 }}">
+      <div style="font-weight:700;font-size:16px;margin-bottom:14px;">3. Informações adicionais</div>
+      <textarea value="{{ data.notes }}" onChange="{{ onNotes }}" placeholder="Conte detalhes relevantes: comportamento, alergias, mobilidade, motivo da visita..." style="width:100%;min-height:110px;padding:12px 14px;border-radius:10px;border:1px solid oklch(0.88 0.01 250);font-size:14px;resize:vertical;"></textarea>
+      <div style="background:oklch(0.75 0.14 80 / 0.18);border-radius:10px;padding:12px 14px;font-size:12px;color:oklch(0.5 0.1 60);font-weight:600;margin-top:10px;">A Pety não substitui atendimento de emergência. Em caso de urgência, procure um hospital veterinário imediatamente.</div>
+    </sc-if>
+
+    <sc-if value="{{ isStep4 }}">
+      <div style="font-weight:700;font-size:16px;margin-bottom:14px;">4. Pagamento</div>
+      <sc-for list="{{ paymentOptions }}" as="opt" hint-placeholder-count="3">
+        <div onClick="{{ opt.onClick }}" style="border:1px solid {{ opt.border }};background:{{ opt.bg }};border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:13px;font-weight:600;">{{ opt.label }}</div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ isStep5 }}">
+      <div style="font-weight:700;font-size:16px;margin-bottom:14px;">5. Revisão e confirmação</div>
+      <div style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:12px;padding:16px;font-size:13px;line-height:1.8;">
+        {{ serviceName }}<br/>{{ providerName }}<br/>Pet: {{ petName }}<br/>{{ data.date }} às {{ data.time }}<br/>Pagamento: {{ paymentLabel }}
+      </div>
+    </sc-if>
+
+    <div style="display:flex;gap:10px;margin-top:24px;">
+      <sc-if value="{{ showBack }}"><button onClick="{{ onBack }}" style="flex:1;background:#fff;border:1px solid oklch(0.9 0.01 250);padding:13px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;">Voltar</button></sc-if>
+      <button onClick="{{ onNext }}" style="flex:2;background:oklch(0.42 0.09 195);color:#fff;border:none;padding:13px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;">{{ nextLabel }}</button>
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const step = p.step; const data = p.data;
+    const service = (p.services || []).find(s => s.id === data.serviceId);
+    const paymentLabels = { pix: 'PIX', credit: 'Cartão de crédito', debit: 'Cartão de débito' };
+    const stepDots = [1, 2, 3, 4, 5].map(n => ({ color: n <= step ? 'oklch(0.42 0.09 195)' : 'oklch(0.88 0.01 250)' }));
+    const petOptions = (p.pets || []).map(pet => ({ id: pet.id, label: `${pet.name} — ${pet.species}`, onClick: () => p.onChange({ petId: pet.id }), border: data.petId === pet.id ? 'oklch(0.42 0.09 195)' : 'oklch(0.9 0.01 250)', bg: data.petId === pet.id ? 'oklch(0.95 0.02 195)' : '#fff' }));
+    const times = ['09:00', '11:00', '14:00', '16:30'];
+    const timeOptions = times.map(t => ({ label: t, onClick: () => p.onChange({ time: t }), border: data.time === t ? 'oklch(0.42 0.09 195)' : 'oklch(0.9 0.01 250)', bg: data.time === t ? 'oklch(0.42 0.09 195)' : '#fff', color: data.time === t ? '#fff' : 'oklch(0.24 0.02 255)' }));
+    const paymentOptions = [
+      { id: 'pix', label: 'PIX — aprovação imediata' },
+      { id: 'credit', label: 'Cartão de crédito' },
+      { id: 'debit', label: 'Cartão de débito' },
+    ].map(o => ({ ...o, onClick: () => p.onChange({ payment: o.id }), border: data.payment === o.id ? 'oklch(0.42 0.09 195)' : 'oklch(0.9 0.01 250)', bg: data.payment === o.id ? 'oklch(0.95 0.02 195)' : '#fff' }));
+    const pet = (p.pets || []).find(pt => pt.id === data.petId);
+    return {
+      isStep1: step === 1, isStep2: step === 2, isStep3: step === 3, isStep4: step === 4, isStep5: step === 5,
+      data, stepDots, petOptions, timeOptions, paymentOptions,
+      serviceName: service ? service.name : '', providerName: p.provider ? p.provider.name : '', petName: pet ? pet.name : '',
+      paymentLabel: paymentLabels[data.payment],
+      onDate: (e) => p.onChange({ date: e.target.value }), onNotes: (e) => p.onChange({ notes: e.target.value }),
+      showBack: step > 1, onBack: p.onBack, onNext: p.onNext, onClose: p.onClose,
+      nextLabel: step === 5 ? 'Confirmar agendamento' : 'Continuar',
+    };
+  }
+}
+
+</script>
+</body>
+</html>

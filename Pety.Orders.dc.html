@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="max-width:800px;margin:0 auto;padding:24px 20px 40px;animation:petyFade 0.2s ease;">
+  <div style="font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;margin-bottom:20px;">Pedidos e agendamentos</div>
+
+  <sc-if value="{{ hasOrder }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:16px;padding:20px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+        <div style="font-weight:700;font-size:15px;">Pedido #{{ order.id }}</div>
+        <div style="font-size:13px;font-weight:800;">{{ order.totalLabel }}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0;">
+        <sc-for list="{{ orderSteps }}" as="step" hint-placeholder-count="7">
+          <div style="display:flex;gap:12px;">
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <div style="width:14px;height:14px;border-radius:50%;background:{{ step.dotColor }};"></div>
+              <sc-if value="{{ step.showLine }}"><div style="width:2px;flex:1;background:{{ step.lineColor }};min-height:24px;"></div></sc-if>
+            </div>
+            <div style="padding-bottom:20px;">
+              <div style="font-size:13px;font-weight:700;color:{{ step.textColor }};">{{ step.label }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <button onClick="{{ onAdvanceOrder }}" style="background:oklch(0.42 0.09 195);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">Simular avanço do pedido</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ noOrder }}">
+    <div style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:16px;padding:30px;text-align:center;margin-bottom:24px;">
+      <div style="font-size:14px;color:oklch(0.5 0.02 255);margin-bottom:10px;">Você ainda não tem pedidos.</div>
+      <button onClick="{{ onGoShop }}" style="background:oklch(0.42 0.09 195);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">Ir às compras</button>
+    </div>
+  </sc-if>
+
+  <div style="font-weight:700;font-size:15px;margin-bottom:12px;">Agendamentos</div>
+  <sc-if value="{{ hasAppointments }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <sc-for list="{{ appointments }}" as="ap" hint-placeholder-count="1">
+        <div style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">{{ ap.service.name }}</div>
+            <div style="font-size:12px;color:oklch(0.5 0.02 255);">{{ ap.provider.name }} · {{ ap.date }} às {{ ap.time }}</div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:oklch(0.55 0.14 145);background:oklch(0.55 0.14 145 / 0.12);padding:5px 10px;border-radius:8px;">{{ ap.status }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ noAppointments }}">
+    <div style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:16px;padding:30px;text-align:center;">
+      <div style="font-size:14px;color:oklch(0.5 0.02 255);margin-bottom:10px;">Nenhum agendamento no momento.</div>
+      <button onClick="{{ onGoCare }}" style="background:oklch(0.42 0.09 195);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">Encontrar cuidados</button>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
+    const labels = ['Pedido realizado', 'Pagamento aprovado', 'Loja confirmou', 'Em separação', 'Saiu para entrega', 'Pedido entregue'];
+    const order = p.order;
+    let orderSteps = [];
+    if (order) {
+      orderSteps = labels.map((label, i) => ({
+        label, showLine: i < labels.length - 1,
+        dotColor: i <= order.statusIndex ? 'oklch(0.42 0.09 195)' : 'oklch(0.88 0.01 250)',
+        lineColor: i < order.statusIndex ? 'oklch(0.42 0.09 195)' : 'oklch(0.88 0.01 250)',
+        textColor: i <= order.statusIndex ? 'oklch(0.24 0.02 255)' : 'oklch(0.6 0.01 250)',
+      }));
+    }
+    return {
+      hasOrder: !!order, noOrder: !order, order: order ? { ...order, totalLabel: fmt(order.total) } : null, orderSteps,
+      onAdvanceOrder: p.onAdvanceOrder, onGoShop: p.onGoShop, onGoCare: p.onGoCare,
+      appointments: p.appointments || [], hasAppointments: (p.appointments || []).length > 0, noAppointments: (p.appointments || []).length === 0,
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<div style="position:fixed;inset:0;background:oklch(0.2 0.02 255 / 0.45);z-index:70;display:flex;justify-content:flex-end;" onClick="{{ onClose }}">
+  <div style="background:oklch(0.985 0.004 80);width:100%;max-width:440px;height:100%;overflow-y:auto;padding:24px;animation:petyFade 0.2s ease;" onClick="{{ stopProp }}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div style="font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:800;">Seu carrinho</div>
+      <button onClick="{{ onClose }}" style="background:none;border:1px solid oklch(0.9 0.01 250);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px;">✕</button>
+    </div>
+
+    <sc-if value="{{ isEmpty }}">
+      <div style="text-align:center;padding:60px 10px;">
+        <div style="font-size:14px;color:oklch(0.5 0.02 255);">Seu carrinho ainda está vazio. Que tal encontrar algo especial para o seu pet?</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="1">
+        <div style="background:#fff;border:1px solid oklch(0.9 0.01 250);border-radius:14px;padding:16px;margin-bottom:14px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:10px;">{{ g.store.name }}</div>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="1">
+            <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+              <div style="width:44px;height:44px;border-radius:8px;flex-shrink:0;background:repeating-linear-gradient(135deg, oklch(0.95 0.02 195), oklch(0.95 0.02 195) 6px, oklch(0.9 0.03 195) 6px, oklch(0.9 0.03 195) 12px);"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ it.product.name }}</div>
+                <div style="font-size:11px;color:oklch(0.5 0.02 255);">{{ it.unitLabel }} un.</div>
+              </div>
+              <div style="display:flex;align-items:center;border:1px solid oklch(0.9 0.01 250);border-radius:8px;">
+                <button onClick="{{ it.onDec }}" style="width:26px;height:26px;border:none;background:none;cursor:pointer;">−</button>
+                <span style="width:22px;text-align:center;font-size:12px;font-weight:700;">{{ it.qty }}</span>
+                <button onClick="{{ it.onInc }}" style="width:26px;height:26px;border:none;background:none;cursor:pointer;">+</button>
+              </div>
+              <div style="font-size:12px;font-weight:800;width:64px;text-align:right;">{{ it.lineTotalLabel }}</div>
+              <button onClick="{{ it.onRemove }}" style="background:none;border:none;color:oklch(0.55 0.15 25);cursor:pointer;font-size:12px;">✕</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{ g.minOrderWarning }}"><div style="font-size:11px;color:oklch(0.5 0.1 60);background:oklch(0.75 0.14 80 / 0.18);border-radius:8px;padding:6px 10px;margin-bottom:8px;">Pedido mínimo desta loja: {{ g.store.minOrderLabel }}</div></sc-if>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:oklch(0.5 0.02 255);">
+            <span>Subtotal</span><span>{{ g.subtotalLabel }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:oklch(0.5 0.02 255);">
+            <span>Entrega ({{ g.store.etaMin }} min)</span><span>{{ g.deliveryFeeLabel }}</span>
+          </div>
+        </div>
+      </sc-for>
+      <div style="background:oklch(0.95 0.02 195);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-bottom:16px;">
+        <span>Total</span><span>{{ cartGrandTotal }}</span>
+      </div>
+      <button onClick="{{ onCheckout }}" style="width:100%;background:oklch(0.42 0.09 195);color:#fff;border:none;padding:14px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">Finalizar compra</button>
+    </sc-if>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  stopProp = (e) => e.stopPropagation();
+  renderVals() {
+    const p = this.props;
+    const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
+    const groups = (p.cartByStore || []).map(g => ({
+      ...g,
+      store: { ...g.store, minOrderLabel: fmt(g.store.minOrder) },
+      items: g.items.map(it => ({ ...it, onInc: () => p.onQtyChange(it.product.id, 1), onDec: () => p.onQtyChange(it.product.id, -1), onRemove: () => p.onRemove(it.product.id) })),
+    }));
+    return { groups, hasItems: groups.length > 0, isEmpty: groups.length === 0, cartGrandTotal: p.cartGrandTotal, onClose: p.onClose, onCheckout: p.onCheckout, stopProp: this.stopProp };
+  }
+}
+
+</script>
+</body>
+</html>
